@@ -22,7 +22,22 @@ const inputNumero = document.getElementById('numero-muestra')
 const inputFecha = document.getElementById('fecha-fundida')
 const inputResistencia = document.getElementById('resistencia')
 const inputElemento = document.getElementById('elemento')
-// Se declara la función de forma independiente
+
+// Función para calcular fechas 
+const calcularFechasFalla = (fechaFundida, edades) => {
+    let alertas = []    
+    for (const edad of edades) {
+        const fechaCalculada = new Date(fechaFundida + 'T00:00')
+        fechaCalculada.setDate(fechaCalculada.getDate() + edad)
+        const fechaFallaTexto = fechaCalculada.toISOString().split('T')[0]
+         alertas.push({
+            edadEnsayo: edad,
+            fechaPrensa: fechaFallaTexto
+        })
+    }    
+    return alertas 
+}
+// Función de Rgistro de muestras
 const procesarRegistroMuestra = (evento) => {
     evento.preventDefault()    
     const numero = parseInt(inputNumero.value)
@@ -36,5 +51,12 @@ const procesarRegistroMuestra = (evento) => {
         edadesSeleccionadas.push(parseInt(casilla.value))
     }
 }           
+const alertasProgramadas = calcularFechasFalla(fechaFundida, edadesSeleccionadas)
+        
+    console.log("Consecutivo:", numero)
+    console.log("Fecha de Fundida:", fechaFundida)
+    console.log("Elemento vaciado:", elemento)
+    console.log("Resistencia base:", resistencia)
+    console.log("Alertas de Laboratorio Programadas:", alertasProgramadas)
 }
 formRegistro.addEventListener('submit', procesarRegistroMuestra)
