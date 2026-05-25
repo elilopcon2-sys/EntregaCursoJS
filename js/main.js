@@ -52,11 +52,6 @@ const procesarRegistroMuestra = (evento) => {
     }
 }           
 const alertasProgramadas = calcularFechasFalla(fechaFundida, edadesSeleccionadas)
-        
-    console.log("Consecutivo:", numero)
-    console.log("Fecha de Fundida:", fechaFundida)
-    console.log("Elemento vaciado:", elemento)
-    console.log("Resistencia base:", resistencia)
-    console.log("Alertas de Laboratorio Programadas:", alertasProgramadas)
+           
 }
 formRegistro.addEventListener('submit', procesarRegistroMuestra)
