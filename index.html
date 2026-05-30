@@ -70,6 +70,22 @@
             <button type="submit" id="btn-guardar-resultado">Guardar Resultado   </button>
         </form>
     </section>
+    <section id="seccion-dashboard" style="margin-top: 40px; margin-bottom: 40px;">
+    <h2>📋 Monitoreo de Muestras en Obra</h2>    
+    <table border="1" style="width: 100%; border-collapse: collapse; margin-top: 15px; text-align: left;">
+        <thead style="background-color: #f2f2f2;">
+            <tr>
+                <th style="padding: 10px;">Consecutivo</th>
+                <th style="padding: 10px;">Fecha Fundida</th>
+                <th style="padding: 10px;">Elemento</th>
+                <th style="padding: 10px;">Resistencia (MPa)</th>
+                <th style="padding: 10px;">Estado</th>
+                <th style="padding: 10px;">Próximos Ensayos</th>
+            </tr>
+        </thead>
+        <tbody id="lista-muestras-tabla"></tbody>
+    </table>
+</section>
     <!-- SWEETALERT -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </body>

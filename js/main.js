@@ -25,8 +25,6 @@ const cargarDatosIniciales = () => {
             })
     }
 }
-
-// Ejecutamos la carga apenas se abre la pestaña del navegador
 cargarDatosIniciales()
 
 // Botones de navegación
@@ -47,12 +45,13 @@ btnRegistro.onclick = () => {
     btnRegistro.classList.remove('activo')
     seccionResultados.style.display = 'block'
     seccionRegistrar.style.display = 'none'}
-
+// Captura de elementos del DOM
 const formRegistro = document.getElementById('form-registro')
 const inputNumero = document.getElementById('numero-muestra')
 const inputFecha = document.getElementById('fecha-fundida')
 const inputResistencia = document.getElementById('resistencia')
 const inputElemento = document.getElementById('elemento')
+const tablaMuestrasBody = document.getElementById('lista-muestras-tabla')
 
 // Función para calcular fechas 
 const calcularFechasFalla = (fechaFundida, edades) => {
@@ -68,7 +67,7 @@ const calcularFechasFalla = (fechaFundida, edades) => {
     }    
     return alertas 
 }
-// Función de Rgistro de muestras
+// Función de Registro de muestras
 const procesarRegistroMuestra = (evento) => {
     evento.preventDefault()    
     const numero = parseInt(inputNumero.value)
@@ -105,3 +104,33 @@ const alertasProgramadas = calcularFechasFalla(fechaFundida, edadesSeleccionadas
     formRegistro.reset()
 }
 formRegistro.addEventListener('submit', procesarRegistroMuestra)
+
+// Render de las muestras 
+
+const renderizarMuestras = () => {    
+    tablaMuestrasBody.innerHTML = ''  
+    
+    muestras.forEach((muestra) => {      
+       let textoAlertas = ''       
+        
+        muestra.alertas.forEach((alerta) => {
+            textoAlertas += `• ${alerta.edadEnsayo}días (${alerta.fechaPrensa}) <br>`
+        })       
+        
+        const fila = document.createElement('tr')
+        fila.innerHTML = `
+            <td style="padding: 10px; font-weight: bold;">#${muestra.id}</td>
+            <td style="padding: 10px;">${muestra.fechaFundida}</td>
+            <td style="padding: 10px;">${muestra.elemento}</td>
+            <td style="padding: 10px;">${muestra.resistenciaDiseno} MPa</td>
+            <td style="padding: 10px;">
+                <span style="background-color: #d1ecf1; color: #0c5460; padding: 3px 8px; border-radius: 3px; font-size: 12px;">
+                    ${muestra.estado.toUpperCase()}
+                </span>
+            </td>
+            <td style="padding: 10px; font-size: 13px; color: #555;">${textoAlertas}</td>
+        `    
+        tablaMuestrasBody.appendChild(fila)
+    })
+}
+renderizarMuestras()
