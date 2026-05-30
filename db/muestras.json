@@ -1,0 +1,24 @@
+[
+  {
+    "id": 101,
+    "fechaFundida": "2026-05-01",
+    "elemento": "Zapatas Eje A",
+    "resistenciaDiseno": 28,
+    "estado": "enviado",
+    "alertas": [
+      { "edadEnsayo": 7, "fechaPrensa": "2026-05-08", "resultadoPrensa": 21.5 },
+      { "edadEnsayo": 28, "fechaPrensa": "2026-05-29", "resultadoPrensa": null }
+    ]
+  },
+  {
+    "id": 102,
+    "fechaFundida": "2026-05-25",
+    "elemento": "Viga Amarre Piso 1",
+    "resistenciaDiseno": 35,
+    "estado": "registrado",
+    "alertas": [
+      { "edadEnsayo": 7, "fechaPrensa": "2026-06-01", "resultadoPrensa": null },
+      { "edadEnsayo": 28, "fechaPrensa": "2026-06-22", "resultadoPrensa": null }
+    ]
+  }
+]

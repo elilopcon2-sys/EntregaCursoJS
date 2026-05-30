@@ -1,3 +1,34 @@
+// Variable global para las mmuestras
+let muestras = []
+const contenedorAlerta = document.getElementById('contenedor-alerta')
+// FUNCIÓN CON FETCH: Carga los datos iniciales de la base de datos JSON
+const cargarDatosIniciales = () => {
+    const datosLocales = localStorage.getItem('muestrasObra')      
+    if (datosLocales) {      
+        muestras = JSON.parse(datosLocales)             
+    } else {           
+        fetch('./db/muestras.json')
+            .then((respuesta) => {            
+                return respuesta.json()
+            })
+            .then((datosJSON) => {
+                muestras = datosJSON                
+                localStorage.setItem('muestrasObra', JSON.stringify(muestras))  
+                       
+            })
+            .catch((error) => {
+             contenedorAlerta.innerHTML = `
+                    <div style="background-color: #f8d7da; color: #721c24; padding: 15px; border: 1px solid #f5c6cb; border-radius: 5px; margin-bottom: 20px; font-weight: bold;">
+                        ⚠️ Error de conexión: No se pudo cargar la base de datos inicial. Por favor, contacte al administrador de la obra.
+                    </div>
+                `              
+            })
+    }
+}
+
+// Ejecutamos la carga apenas se abre la pestaña del navegador
+cargarDatosIniciales()
+
 // Botones de navegación
 const btnRegistro = document.getElementById("btn-pestaña-registro")
 const btnResultado = document.getElementById("btn-pestaña-resultados")
@@ -49,9 +80,28 @@ const procesarRegistroMuestra = (evento) => {
     for (const casilla of checkboxes) {
         if (casilla.checked) {
         edadesSeleccionadas.push(parseInt(casilla.value))
+    }  
+}
+if (edadesSeleccionadas.length === 0) {
+        Swal.fire({
+            title: '¡Falta información!',
+            text: 'Por favor, seleccione al menos una edad a fallar (7, 28 o 56 días).',
+            icon: 'warning',
+            confirmButtonText: 'Entendido',
+            confirmButtonColor: '#3085d6' 
+        })
+        return 
+    }           
+const alertasProgramadas = calcularFechasFalla(fechaFundida, edadesSeleccionadas) 
+    const nuevaMuestra = {
+        id: numero,
+        fechaFundida: fechaFundida,
+        elemento: elemento,
+        resistenciaDiseno: resistencia,
+        estado: "registrado",
+        alertas: alertasProgramadas
     }
-}           
-const alertasProgramadas = calcularFechasFalla(fechaFundida, edadesSeleccionadas)
-           
+    muestras.push(nuevaMuestra)   
+    formRegistro.reset()
 }
 formRegistro.addEventListener('submit', procesarRegistroMuestra)
