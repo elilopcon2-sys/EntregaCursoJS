@@ -12,6 +12,7 @@
     <nav class="navegacion-pestanas">
         <button id="btn-pestaña-registro" class="activo">1. Registrar Muestra</button>
         <button id="btn-pestaña-resultados">2. Registrar Resultados de Prensa</button>
+        <button id="btn-navegacion-envios">3. Control de Envíos de Muestras</button>
     </nav>
     <hr>
 
@@ -86,6 +87,28 @@
         <tbody id="lista-muestras-tabla"></tbody>
     </table>
 </section>
+<section id="seccion-envios" style="margin-top: 40px; margin-bottom: 40px; display: none;">
+    <h2>🚚 Control de Despacho y Envíos al Laboratorio</h2>
+    <p>Selecciona las muestras que vas a enviar al laboratorio de ensayos:</p>
+    
+    <table border="1" style="width: 100%; border-collapse: collapse; margin-top: 15px; text-align: left;">
+        <thead style="background-color: #e9ecef;">
+            <tr>
+                <th style="padding: 10px; text-align: center;">Seleccionar</th>
+                <th style="padding: 10px;">Consecutivo</th>
+                <th style="padding: 10px;">Fecha Fundida</th>
+                <th style="padding: 10px;">Elemento</th>
+                <th style="padding: 10px;">Edades a Ensayar</th>
+            </tr>
+        </thead>
+        <tbody id="lista-envios-tabla"></tbody>
+    </table>   
+    <button id="btn-despachar-muestras" style="margin-top: 20px; padding: 10px 20px; background-color: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">
+        📦 Confirmar Envío de Muestras Seleccionadas
+    </button>
+</section>
+
+
     <!-- SWEETALERT -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </body>
