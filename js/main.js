@@ -55,6 +55,7 @@ btnRegistro.onclick = () => {
     seccionRegistrar.style.display = 'none'
     seccionEnvios.style.display = 'none'
     seccionDashboard.style.display = 'none'
+    actualizarSelectMuestrasEnviadas()
 }
 // Clic en la pestaña 3 (Control de Envíos)
 btnEnvio.onclick = () => {
@@ -69,15 +70,21 @@ btnEnvio.onclick = () => {
     renderizarEnviosPendientes()
 }
 
-// Captura de elementos del DOM
+// Captura de elementos del DOM para la pestaña registro
 const formRegistro = document.getElementById('form-registro')
 const inputNumero = document.getElementById('numero-muestra')
 const inputFecha = document.getElementById('fecha-fundida')
 const inputResistencia = document.getElementById('resistencia')
 const inputElemento = document.getElementById('elemento')
+// Captura de elementos del DOM para la pestaña envio 
 const tablaMuestrasBody = document.getElementById('lista-muestras-tabla')
 const tablaEnviosBody = document.getElementById('lista-envios-tabla')
 const btnDespachar = document.getElementById('btn-despachar-muestras')
+// Captura de elementos del DOM para la pestaña Resultados
+const formResultados = document.getElementById('form-resultados') 
+const selectMuestras = document.getElementById('select-muestra-resultado') 
+const inputResistenciaReal = document.getElementById('resistencia-real')
+const selectEdadFallado = document.getElementById('select-edad-fallado')
 
 // Función para calcular fechas 
 const calcularFechasFalla = (fechaFundida, edades) => {
@@ -164,7 +171,7 @@ const renderizarMuestras = () => {
 renderizarMuestras()
 
 // Render de las muestras para la pestaña Envio
-const renderizarEnviosPendientes = () => {
+function renderizarEnviosPendientes() {
     tablaEnviosBody.innerHTML = ''         
     const pendientes = muestras.filter(muestra => muestra.estado === "registrado")  
     if (pendientes.length === 0) {
@@ -215,7 +222,8 @@ const procesarDespachoMuestras = () => {
     }    
     let resumenHtml = '<div style="text-align: left; background: #f8f9fa; padding: 12px; border-radius: 5px; font-size: 14px; max-height: 300px; overflow-y: auto;">'
     
-    muestras.forEach(muestra => {        
+    muestras.forEach(muestra => {
+
         if (idsSeleccionados.includes(muestra.id)) {           
           muestra.estado = "enviado"                       
             let edadesTexto = ""
@@ -234,23 +242,129 @@ const procesarDespachoMuestras = () => {
     })
     
     resumenHtml += '</div>'
+    localStorage.setItem('muestrasObra', JSON.stringify(muestras))    
     
-    // 3. Guardamos la base de datos actualizada en el LocalStorage para no perder los cambios
-    localStorage.setItem('muestrasObra', JSON.stringify(muestras))
-    
-    // 4. Mostramos el SweetAlert2 con el reporte detallado que diseñaste
     Swal.fire({
-        title: '🚀 ¡Envío de Muestras Confirmado!',
+        title: '¡Envío de Muestras Confirmado!',
         html: `Se han despachado con éxito las siguientes muestras al laboratorio:<br><br>${resumenHtml}`,
         icon: 'success',
         confirmButtonText: 'Excelente',
         confirmButtonColor: '#28a745'
-    })
+    })       
+    renderizarMuestras()          
+    renderizarEnviosPendientes()  
+}
+btnDespachar.addEventListener('click', procesarDespachoMuestras)
+
+//Función para llenar el menú desplegable solo con las muestras en laboratorio
+function actualizarSelectMuestrasEnviadas() {    
+    selectMuestras.innerHTML = '<option value="">-- Seleccione una muestra --</option>'   
     
-    // 5. ¡Doble golpe visual!: Refrescamos ambas tablas para actualizar la pantalla
-    renderizarMuestras()          // El Dashboard principal pasará a mostrar el estado "ENVIADO" en azul
-    renderizarEnviosPendientes()  // Las muestras que enviaste desaparecerán de esta lista de despachos
+    const enviadas = muestras.filter(muestra => muestra.estado === "enviado")  
+    
+    if (enviadas.length === 0) {
+        const opcionVacia = document.createElement('option')
+        opcionVacia.value = ""
+        opcionVacia.textContent = "No hay muestras pendientes en laboratorio"
+        opcionVacia.disabled = true
+        selectMuestras.appendChild(opcionVacia)
+        return
+    }  
+   
+    enviadas.forEach(muestra => {
+        const opcion = document.createElement('option')       
+        opcion.value = muestra.id    
+        opcion.textContent = `Muestra #${muestra.id} - ${muestra.elemento} (Meta: ${muestra.resistenciaDiseno} MPa)`       
+        selectMuestras.appendChild(opcion)
+    })
 }
 
-// 🔏 Conectamos el botón verde de tu HTML con la función lógica
-btnDespachar.addEventListener('click', procesarDespachoMuestras)
+// Evento para detectar cuándo se selecciona una muestra y cargar sus edades programadas
+selectMuestras.addEventListener('change', () => {
+    const idMuestra = parseInt(selectMuestras.value)   
+    
+    if (!idMuestra) {
+        selectEdadFallado.innerHTML = '<option value="">-- Seleccione primero una muestra --</option>'
+        return
+    }       
+    const muestraSeleccionada = muestras.find(muestra => muestra.id === idMuestra)
+    
+    if (muestraSeleccionada) {        
+        selectEdadFallado.innerHTML = '<option value="">-- Seleccione la edad a fallar --</option>'       
+        muestraSeleccionada.alertas.forEach(alerta => {
+            const opcion = document.createElement('option')
+            opcion.value = alerta.edadEnsayo             
+            opcion.textContent = `${alerta.edadEnsayo} Días (Programado: ${alerta.fechaPrensa})`            
+            selectEdadFallado.appendChild(opcion)
+        })
+    }
+})
+
+// Función para evaluar resultados de las muestras 
+const procesarResultadoPrensa = (evento) => {
+    evento.preventDefault()     
+    const idMuestra = parseInt(selectMuestras.value)
+    const resistenciaReal = parseFloat(inputResistenciaReal.value)
+    const edadElegida = parseInt(selectEdadFallado.value)    
+    
+    if (!idMuestra || isNaN(resistenciaReal) || !edadElegida) return    
+    
+    const muestraEncontrada = muestras.find(muestra => muestra.id === idMuestra)
+    
+    if (muestraEncontrada) {
+        let porcentajeEsperado = 0       
+       
+        switch (edadElegida) {
+            case 3:
+                porcentajeEsperado = 0.40 
+                break
+            case 7:
+                porcentajeEsperado = 0.70 
+                break            
+            case 28:
+                porcentajeEsperado = 1.00 
+                break
+            default:
+                porcentajeEsperado = 1.00 
+        }       
+         const metaEsperadaHoy = muestraEncontrada.resistenciaDiseno * porcentajeEsperado             
+        
+        if (!muestraEncontrada.ensayosRealizados) {
+            muestraEncontrada.ensayosRealizados = []
+        }
+        muestraEncontrada.ensayosRealizados.push({
+            edad: edadElegida,
+            mpa: resistenciaReal,
+            cumplioEdad: resistenciaReal >= metaEsperadaHoy
+        })       
+        // EVALUACIÓN DE ESTADOS Y ALERTAS
+        
+        if (resistenciaReal >= metaEsperadaHoy) {           
+            if (edadElegida === 28) {
+                muestraEncontrada.estado = "cumple"
+            }
+            
+            Swal.fire({
+                title: `✅ ¡Cumple a los ${edadElegida} días!`,
+                text: `Alcanzó ${resistenciaReal} MPa. El mínimo esperado para esa edad era ${metaEsperadaHoy.toFixed(1)} MPa.`,
+                icon: 'success',
+                confirmButtonText: 'Excelente',
+                confirmButtonColor: '#28a745'
+            })
+        } else {           
+            muestraEncontrada.estado = "fallado"
+                Swal.fire({
+                title: `⚠️ ¡Alerta a los ${edadElegida} días!`,
+                text: `La muestra #${idMuestra} falló con ${resistenciaReal} MPa. Se quedó abajo del mínimo esperado de ${metaEsperadaHoy.toFixed(1)} MPa.`,
+                icon: 'error',
+                confirmButtonText: 'Alertar a la Obra',
+                confirmButtonColor: '#dc3545'
+            })
+        }                
+        localStorage.setItem('muestrasObra', JSON.stringify(muestras))
+        formResultados.reset()
+        actualizarSelectMuestrasEnviadas() 
+        renderizarMuestras()    
+    } 
+} 
+formResultados.addEventListener('submit', procesarResultadoPrensa)
