@@ -1,0 +1,264 @@
+
+    /* CONFIGURACIÓN GENERAL Y PALETA DE COLORES */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+}
+
+body {
+    background-color: #f4f6f9; /* Gris claro de fondo general */
+    color: #333333;
+    padding: 30px 20px;
+    line-height: 1.6;
+}
+
+/* Contenedor principal para centrar la app*/
+.container {
+    max-width: 1200px;
+    margin: 0 auto; 
+}
+
+/* ==========================================================================
+   📌 BOTONES DE NAVEGACIÓN (TABS MODERNAS)
+   ========================================================================== */
+.navegacion-pestanas {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 25px;
+    border-bottom: 3px solid #e2e8f0;
+    padding-bottom: 0;
+}
+
+.navegacion-pestanas button {
+    padding: 12px 22px;
+    border: none;
+    background-color: #e2e8f0; /* Gris sutil inactivo */
+    color: #4a5568;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 8px 8px 0 0;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.navegacion-pestanas button:hover {
+    background-color: #cbd5e1;
+    color: #1a202c;
+}
+
+/* Clase activa administrada por JS */
+.navegacion-pestanas button.activo {
+    background-color: #1e3d59; /* Azul oscuro de ingeniería */
+    color: #ffffff;
+    box-shadow: 0 -2px 10px rgba(30, 61, 89, 0.15);
+}
+
+/* ==========================================================================
+   🧱 TARGETAS Y CONTENEDORES (SECCIONES)
+   ========================================================================== */
+section {
+    background-color: #ffffff;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+    margin-bottom: 30px;
+    border: 1px solid #e2e8f0;
+}
+
+h2, h3 {
+    color: #1e3d59; /* Azul oscuro */
+    margin-bottom: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+p {
+    color: #64748b;
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+/* ==========================================================================
+   📋 FORMULARIOS LIMPIOS Y MODERNOS
+   ========================================================================== */
+form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+    align-items: flex-end;
+    margin-bottom: 25px;
+}
+
+/* Ajuste para que los botones de envío ocupen bloque completo si es necesario */
+form button[type="submit"], #btn-despachar-muestras {
+    grid-column: 1 / -1;
+    justify-self: start;
+    background-color: #1e3d59;
+    color: white;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+form button[type="submit"]:hover, #btn-despachar-muestras:hover {
+    background-color: #173047;
+}
+
+.grupo-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+}
+
+input[type="number"],
+input[type="date"],
+input[type="text"],
+select {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 14px;
+    color: #334155;
+    background-color: #ffffff;
+    transition: border-color 0.2s;
+}
+
+input:focus, select:focus {
+    outline: none;
+    border-color: #1e3d59;
+    box-shadow: 0 0 0 3px rgba(30, 61, 89, 0.1);
+}
+
+.contenedor-checkboxes {
+    display: flex;
+    gap: 20px;
+    padding: 10px 0;
+}
+
+.contenedor-checkboxes label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.contenedor-checkboxes input[type="checkbox"] {
+    transform: scale(1.1);
+    cursor: pointer;
+}
+
+/* ==========================================================================
+   📊 TABLAS DE SEGUIMIENTO ASÉPTICAS
+   ========================================================================== */
+.table-responsive {
+    overflow-x: auto;
+    margin-top: 15px;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #ffffff;
+    text-align: left;
+}
+
+th {
+    background-color: #1e3d59;
+    color: #ffffff;
+    padding: 14px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+td {
+    padding: 14px 16px;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 14px;
+    color: #334155;
+    vertical-align: middle;
+}
+
+tr:last-child td {
+    border-bottom: none;
+}
+
+tr:hover td {
+    background-color: #f8fafc; /* Iluminación suave al pasar el mouse */
+}
+
+/* Columnas de control */
+.col-id {
+    font-weight: 700;
+    color: #1e3d59;
+}
+
+.col-resistencia {
+    font-weight: 600;
+}
+
+.col-alertas {
+    font-size: 13px;
+    color: #64748b;
+    line-height: 1.5;
+}
+
+.text-center {
+    text-align: center;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 30px !important;
+    color: #64748b;
+    font-style: italic;
+}
+
+/* ==========================================================================
+   🏷️ BADGES DE ESTADOS INTELECTUALES
+   ========================================================================== */
+.badge {
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-block;
+    letter-spacing: 0.5px;
+}
+
+.badge-registrado { background-color: #e2e8f0; color: #4a5568; }
+.badge-enviado { background-color: #e0f2fe; color: #0369a1; }
+.badge-cumple { background-color: #d4edda; color: #155724; } /* Verde claro suave de éxito */
+.badge-fallado { background-color: #fee2e2; color: #991b1b; }
+
+/* Mensaje de error general de conexión */
+.alerta-error {
+    background-color: #fee2e2;
+    color: #991b1b;
+    padding: 16px;
+    border-left: 5px solid #ef4444;
+    border-radius: 4px;
+    margin-bottom: 25px;
+    font-weight: 600;
+    font-size: 14px;
+}
