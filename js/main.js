@@ -55,7 +55,9 @@ btnRegistro.onclick = () => {
     seccionRegistrar.style.display = 'none'
     seccionEnvios.style.display = 'none'
     seccionDashboard.style.display = 'none'
+    actualizarSelectMuestrasEnviadas()   
     actualizarSelectMuestrasEnviadas()
+    renderizarHistorialPrensa() 
 }
 // Clic en la pestaña 3 (Control de Envíos)
 btnEnvio.onclick = () => {
@@ -85,6 +87,7 @@ const formResultados = document.getElementById('form-resultados')
 const selectMuestras = document.getElementById('select-muestra-resultado') 
 const inputResistenciaReal = document.getElementById('resistencia-real')
 const selectEdadFallado = document.getElementById('select-edad-fallado')
+const tablaResultadosBody = document.getElementById('lista-resultados-tabla')
 
 // Función para calcular fechas 
 const calcularFechasFalla = (fechaFundida, edades) => {
@@ -364,7 +367,47 @@ const procesarResultadoPrensa = (evento) => {
         localStorage.setItem('muestrasObra', JSON.stringify(muestras))
         formResultados.reset()
         actualizarSelectMuestrasEnviadas() 
-        renderizarMuestras()    
+        renderizarMuestras()
+        renderizarHistorialPrensa()    
     } 
 } 
 formResultados.addEventListener('submit', procesarResultadoPrensa)
+
+// Función para renderizar el historial de ensayos en la pestaña de resultados
+function renderizarHistorialPrensa() {
+    tablaResultadosBody.innerHTML = ''   
+    const muestrasConEnsayos = muestras.filter(muestra => muestra.ensayosRealizados && muestra.ensayosRealizados.length > 0)
+
+    if (muestrasConEnsayos.length === 0) {
+        tablaResultadosBody.innerHTML = `
+            <tr>
+                <td colspan="5" style="text-align: center; padding: 20px; color: #777; font-style: italic;">
+                    No se han registrado ensayos de prensa todavía.
+                </td>
+            </tr>`
+        return
+    }
+    muestrasConEnsayos.forEach(muestra => {
+        muestra.ensayosRealizados.forEach(ensayo => {
+            const fila = document.createElement('tr')
+            fila.style.borderBottom = '1px solid #dee2e6'            
+            const badgeColor = ensayo.cumplioEdad ? '#d4edda' : '#f8d7da'
+            const badgeTextoColor = ensayo.cumplioEdad ? '#155724' : '#721c24'
+            const estadoTexto = ensayo.cumplioEdad ? 'CUMPLE' : 'NO CUMPLE'
+
+            fila.innerHTML = `
+                <td style="padding: 12px; font-weight: bold;">#${muestra.id}</td>
+                <td style="padding: 12px;">${muestra.elemento}</td>
+                <td style="padding: 12px;">${ensayo.edad} Días</td>
+                <td style="padding: 12px; font-weight: bold;">${ensayo.mpa} MPa</td>
+                <td style="padding: 12px;">
+                    <span style="background-color: ${badgeColor}; color: ${badgeTextoColor}; padding: 4px 10px; border-radius: 3px; font-size: 12px; font-weight: bold;">
+                        ${estadoTexto}
+                    </span>
+                </td>
+            `
+            tablaResultadosBody.appendChild(fila)
+        })
+    })
+}
+renderizarHistorialPrensa()
